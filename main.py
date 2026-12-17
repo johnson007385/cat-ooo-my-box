@@ -19,8 +19,13 @@ ENTRY = (
 
 
 def main() -> None:
+    # Validate against the sealed gate before writing: exactly one line
+    # of 1-200 characters, so a stray edit to ENTRY fails loudly here
+    # instead of producing a silently invalid submission file.
     assert 1 <= len(ENTRY) <= 200, len(ENTRY)
-    assert ENTRY.strip(), "entry must not be only whitespace"
+    assert ENTRY.strip(), "entry must not be blank or whitespace-only"
+    assert ENTRY == ENTRY.strip(), "entry must not have edge whitespace"
+    assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
